@@ -1,0 +1,7 @@
+---
+# High-level entry point if you later add more roles/hosts
+- name: Configure scraper infrastructure
+  hosts: scraper
+  become: true
+  roles:
+    - scraper_vm

@@ -1,0 +1,79 @@
+---
+- name: Assert scraper entrypoint is configured
+  ansible.builtin.assert:
+    that:
+      - scraper_vm__entrypoint is defined
+      - scraper_vm__entrypoint | length > 0
+    fail_msg: >-
+      scraper_vm__entrypoint is empty. Set it (for example "-m my_scraper"
+      or "main.py") in inventory group_vars so the systemd service knows
+      how to start the scraper.
+
+- name: Ensure base OS packages are installed
+  ansible.builtin.package:
+    name: "{{ scraper_vm__base_packages }}"
+    state: present
+
+- name: Ensure dedicated user for scraper exists
+  ansible.builtin.user:
+    name: "{{ scraper_vm__username }}"
+    home: "{{ scraper_vm__home_dir }}"
+    system: true
+
+- name: Ensure application directory exists
+  ansible.builtin.file:
+    path: "{{ scraper_vm__app_dir }}"
+    state: directory
+    owner: "{{ scraper_vm__username }}"
+    group: "{{ scraper_vm__username }}"
+    mode: "0755"
+
+- name: Ensure scraper code is present
+  become: true
+  become_user: "{{ scraper_vm__username }}"
+  ansible.builtin.git:
+    repo: "{{ scraper_vm__code_repo }}"
+    dest: "{{ scraper_vm__app_dir }}"
+    version: "{{ scraper_vm__code_branch }}"
+    update: "{{ scraper_vm__code_update }}"
+
+- name: Ensure python venv and dependencies are present
+  become: true
+  become_user: "{{ scraper_vm__username }}"
+  ansible.builtin.pip:
+    requirements: "{{ scraper_vm__app_dir }}/requirements.txt"
+    virtualenv: "{{ scraper_vm__venv_dir }}"
+    virtualenv_command: "{{ scraper_vm__python_bin }} -m venv"
+
+- name: Ensure runtime environment file is present
+  ansible.builtin.template:
+    src: scraper.env.j2
+    dest: "{{ scraper_vm__app_dir }}/.env"
+    owner: "{{ scraper_vm__username }}"
+    group: "{{ scraper_vm__username }}"
+    mode: "0600"
+
+- name: Ensure systemd service unit is present
+  ansible.builtin.template:
+    src: scraper.service.j2
+    dest: "{{ scraper_vm__systemd_dir }}/{{ scraper_vm__service_name }}.service"
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Ensure systemd timer unit is present
+  ansible.builtin.template:
+    src: scraper.timer.j2
+    dest: "{{ scraper_vm__systemd_dir }}/{{ scraper_vm__service_name }}.timer"
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart scraper timer
+
+- name: Apply pending systemd unit changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure scraper timer is enabled and started
+  ansible.builtin.systemd:
+    name: "{{ scraper_vm__service_name }}.timer"
+    enabled: true
+    state: started

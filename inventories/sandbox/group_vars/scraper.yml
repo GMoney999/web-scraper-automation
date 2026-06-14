@@ -1,0 +1,24 @@
+---
+# High-level configuration for all scraper hosts.
+# Overrides for roles/scraper_vm/defaults/main.yml (scraper_vm__* namespace).
+
+scraper_vm__code_repo: "https://github.com/you/web-scraper-automation.git"
+scraper_vm__code_branch: "main"
+scraper_vm__app_dir: "/opt/web-scraper"
+scraper_vm__venv_dir: "/opt/web-scraper/.venv"
+scraper_vm__python_bin: "/usr/bin/python3"
+scraper_vm__username: "scraper"
+
+# systemd OnCalendar expression; "*:0/15" = every 15 minutes
+# (replaces the previous cron-style "*/15 * * * *").
+scraper_vm__timer_on_calendar: "*:0/15"
+
+# REQUIRED before running the playbook: arguments passed to the venv
+# python, e.g. "-m my_scraper" or "main.py". The role fails with a clear
+# message until this is set to the real entrypoint.
+# scraper_vm__entrypoint: "-m my_scraper"
+
+scraper_vm__env:
+  SCRAPER_TARGET_URL: "https://example.com"
+  SCRAPER_OUTPUT_BUCKET: "s3://example-bucket/path"
+  SCRAPER_LOG_LEVEL: "INFO"

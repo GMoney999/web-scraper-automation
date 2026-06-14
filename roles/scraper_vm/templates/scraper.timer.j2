@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Schedule periodic web scraper runs
+
+[Timer]
+OnCalendar={{ scraper_vm__timer_on_calendar }}
+RandomizedDelaySec={{ scraper_vm__timer_randomized_delay_sec }}
+Persistent=true
+Unit={{ scraper_vm__service_name }}.service
+
+[Install]
+WantedBy=timers.target

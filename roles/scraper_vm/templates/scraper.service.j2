@@ -1,0 +1,14 @@
+# {{ ansible_managed }}
+# Oneshot unit triggered by {{ scraper_vm__service_name }}.timer.
+
+[Unit]
+Description=Web scraper run
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User={{ scraper_vm__username }}
+WorkingDirectory={{ scraper_vm__app_dir }}
+EnvironmentFile={{ scraper_vm__app_dir }}/.env
+ExecStart={{ scraper_vm__venv_dir }}/bin/python {{ scraper_vm__entrypoint }}

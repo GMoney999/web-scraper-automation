@@ -1,0 +1,39 @@
+---
+# Base OS packages needed to clone the repo and build the virtualenv.
+# Debian/Ubuntu package names; override per-OS in inventory if needed.
+scraper_vm__base_packages:
+  - git
+  - python3
+  - python3-venv
+  - python3-pip
+  - build-essential
+  - curl
+
+# Service account and filesystem layout.
+scraper_vm__username: scraper
+scraper_vm__home_dir: /var/scraper
+scraper_vm__app_dir: "{{ scraper_vm__home_dir }}/app"
+scraper_vm__venv_dir: "{{ scraper_vm__app_dir }}/venv"
+
+# Source code checkout.
+scraper_vm__code_repo: https://github.com/example/scraper.git
+scraper_vm__code_branch: main
+scraper_vm__code_update: true
+
+# Interpreter used to create the virtualenv.
+scraper_vm__python_bin: python3
+
+# systemd integration.
+scraper_vm__systemd_dir: /etc/systemd/system
+scraper_vm__service_name: scraper
+
+# Arguments passed to the venv python, e.g. "-m my_scraper" or "main.py".
+# Intentionally empty: the role fails with a clear message until it is set.
+scraper_vm__entrypoint: ""
+
+# systemd OnCalendar expression, e.g. "daily" or "*:0/15" (every 15 minutes).
+scraper_vm__timer_on_calendar: daily
+scraper_vm__timer_randomized_delay_sec: 0
+
+# Key/value pairs rendered into the app .env file.
+scraper_vm__env: {}
